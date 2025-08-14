@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DayGame</title>
+    <style>
+        /* Reset y configuración base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* AppBar superior */
+        .app-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(135deg, #ff4d30, #ff6b47);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            width: 35px;
+            height: 35px;
+        }
+
+        .app-title {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Contenedor principal */
+        .main-container {
+            margin-top: 60px;
+            margin-bottom: 80px;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+
+        /* Contenido de cada pestaña */
+        .tab-content {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Formulario de registro inicial */
+        .registration-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .registration-title {
+            text-align: center;
+            color: #ff4d30;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #ff4d30;
+        }
+
+        .register-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff4d30, #ff6b47);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .register-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(255, 77, 48, 0.3);
+        }
+
+        /* Pestaña Inicio */
+        .points-display {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .points-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .points-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .action-btn-container {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .minus-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 20px 15px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 12px 0 0 12px;
+        }
+
+        .minus-btn:hover {
+            background: #cc0000;
+            transform: scale(1.05);
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #ff4d30, #ff6b47);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 77, 48, 0.4);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-btn .points {
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+
+        .plus-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 20px 15px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .plus-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        /* Pestaña Smart - Videos de YouTube */
+        .video-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .video-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .video-player {
+            width: 100%;
+            height: 220px;
+            border: none;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .video-info {
+            padding: 15px;
+        }
+
+        .video-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .video-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .video-channel {
+            color: #ff4d30;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .smart-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .smart-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff4d30;
+            margin-bottom: 5px;
+        }
+
+        .smart-subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Pestaña Clasificación */
+        .ranking-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid #ff4d30;
+            color: #ff4d30;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: #ff4d30;
+            color: white;
+        }
+
+        .ranking-list {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .ranking-item:last-child {
+            border-bottom: none;
+        }
+
+        .ranking-position {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4d30, #ff6b47);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .ranking-info {
+            flex: 1;
+        }
+
+        .ranking-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .ranking-city {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .ranking-points {
+            color: #4CAF50;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Pestaña Perfil */
+        .profile-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4d30, #ff6b47);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 36px;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff4d30;
+        }
+
+        .save-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Menú inferior */
+        .bottom-menu {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(135deg, #ff4d30, #ff6b47);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px;
+            min-width: 60px;
+        }
+
+        .menu-item.active {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .menu-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .menu-label {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Utilidades */
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        /* Efectos de animación para puntos */
+        .points-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffeb3b;
+            font-size: 24px;
+            font-weight: bold;
+            pointer-events: none;
+            animation: pointsFloat 1.5s ease-out forwards;
+        }
+
+        @keyframes pointsFloat {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -200%) scale(1.2);
+            }
+        }
+
+        /* Responsive para tablets */
+        @media (min-width: 768px) {
+            .main-container {
+                max-width: 400px;
+                margin: 60px auto 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AppBar Superior -->
+    <div class="app-bar">
+        <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="25" fill="#ffeb3b" stroke="#fff" stroke-width="2"/>
+            <path d="M35 35 L50 50 L65 35" stroke="#ff4d30" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M35 65 L50 50 L65 65" stroke="#ff4d30" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="app-title">DayGame</div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <div class="main-container">
+        <!-- Pestaña Inicio -->
+        <div id="inicio" class="tab-content active">
+            <!-- Formulario de registro (se muestra solo si no está registrado) -->
+            <div id="registrationForm" class="registration-form" style="display: none;">
+                <div class="registration-title">¡Bienvenido a DayGame! 🎮</div>
+                <p class="text-center mb-20" style="color: #666;">Completa tu registro para comenzar</p>
+                
+                <div class="form-group">
+                    <label class="form-label" for="regPseudonym">Pseudónimo:</label>
+                    <input type="text" id="regPseudonym" class="form-input" placeholder="Ingresa tu pseudónimo" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="regGender">Género:</label>
+                    <select id="regGender" class="form-select" required>
+                        <option value="">Selecciona tu género</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="femenino">Femenino</option>
+                        <option value="no-binario">No binario</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="regOrientation">Orientación Sexual:</label>
+                    <select id="regOrientation" class="form-select" required>
+                        <option value="">Selecciona tu orientación</option>
+                        <option value="heterosexual">Heterosexual</option>
+                        <option value="homosexual">Homosexual</option>
+                        <option value="bisexual">Bisexual</option>
+                        <option value="pansexual">Pansexual</option>
+                        <option value="asexual">Asexual</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+
+                <button class="register-btn" onclick="completeRegistration()">🚀 Comenzar mi DayGame</button>
+            </div>
+
+            <!-- Contenido principal (se muestra solo si está registrado) -->
+            <div id="mainContent" style="display: none;">
+                <div class="points-display">
+                    <div class="points-number" id="userPoints">0</div>
+                    <div class="points-label">Puntos acumulados</div>
+                </div>
+                
+                <div class="action-buttons">
+                    <div class="action-btn-container">
+                        <button class="minus-btn" onclick="subtractPoints(10, 'Iniciar conversación')">-</button>
+                        <button class="action-btn" onclick="addPoints(10, 'Iniciar conversación')">
+                            💬 Iniciar conversación
+                            <span class="points">(10 puntos)</span>
+                        </button>
+                        <button class="plus-btn" onclick="addPoints(10, 'Iniciar conversación')">+</button>
+                    </div>
+
+                    <div class="action-btn-container">
+                        <button class="minus-btn" onclick="subtractPoints(20, 'Conseguir número')">-</button>
+                        <button class="action-btn" onclick="addPoints(20, 'Conseguir número')">
+                            📱 Conseguir número de teléfono
+                            <span class="points">(20 puntos)</span>
+                        </button>
+                        <button class="plus-btn" onclick="addPoints(20, 'Conseguir número')">+</button>
+                    </div>
+
+                    <div class="action-btn-container">
+                        <button class="minus-btn" onclick="subtractPoints(50, 'Concretar cita')">-</button>
+                        <button class="action-btn" onclick="addPoints(50, 'Concretar cita')">
+                            💕 Concretar cita
+                            <span class="points">(50 puntos)</span>
+                        </button>
+                        <button class="plus-btn" onclick="addPoints(50, 'Concretar cita')">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña Smart -->
+        <div id="smart" class="tab-content">
+            <div class="smart-header">
+                <div class="smart-title">🧠 Smart Learning</div>
+                <div class="smart-subtitle">Videos educativos sobre Daygame</div>
+            </div>
+
+            <div class="video-feed" id="videoFeed">
+                <!-- Los videos se cargan dinámicamente con JavaScript -->
+            </div>
+            
+            <div id="loadingIndicator" style="text-align: center; padding: 20px; display: none;">
+                <div style="color: #ff4d30; font-size: 18px;">🔄 Cargando más videos...</div>
+            </div>
+        </div>
+
+        <!-- Pestaña Clasificación -->
+        <div id="clasificacion" class="tab-content">
+            <div class="ranking-filters">
+                <button class="filter-btn active" onclick="filterRanking('global')">🌍 Global</button>
+                <button class="filter-btn" onclick="filterRanking('ciudad')">🏙️ Ciudad</button>
+                <button class="filter-btn" onclick="filterRanking('grupo')">👥 Grupo</button>
+            </div>
+
+            <div class="ranking-list" id="rankingList">
+                <!-- El contenido se genera dinámicamente con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Pestaña Perfil -->
+        <div id="perfil" class="tab-content">
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar">👤</div>
+                    <h3 id="profileName">Usuario</h3>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="userName">Nombre:</label>
+                    <input type="text" id="userName" class="form-input" placeholder="Ingresa tu nombre">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="userCity">Ciudad:</label>
+                    <input type="text" id="userCity" class="form-input" placeholder="Ingresa tu ciudad">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="userGroup">Grupo:</label>
+                    <input type="text" id="userGroup" class="form-input" placeholder="Ingresa tu grupo (opcional)">
+                </div>
+
+                <button class="save-btn" onclick="saveProfile()">💾 Guardar Perfil</button>
+            </div>
+
+            <div class="profile-section">
+                <h3 class="mb-20">📊 Estadísticas</h3>
+                <p><strong>Puntos totales:</strong> <span id="profilePoints">0</span></p>
+                <p><strong>Interacciones:</strong> <span id="profileInteractions">0</span></p>
+                <p><strong>Números conseguidos:</strong> <span id="profileNumbers">0</span></p>
+                <p><strong>Citas concretadas:</strong> <span id="profileDates">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menú Inferior -->
+    <div class="bottom-menu">
+        <div class="menu-item active" onclick="switchTab('inicio')">
+            <div class="menu-icon">🏠</div>
+            <div class="menu-label">Inicio</div>
+        </div>
+        <div class="menu-item" onclick="switchTab('smart')">
+            <div class="menu-icon">🧠</div>
+            <div class="menu-label">Smart</div>
+        </div>
+        <div class="menu-item" onclick="switchTab('clasificacion')">
+            <div class="menu-icon">🏆</div>
+            <div class="menu-label">Clasificación</div>
+        </div>
+        <div class="menu-item" onclick="switchTab('perfil')">
+            <div class="menu-icon">👤</div>
+            <div class="menu-label">Perfil</div>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de videos para el feed infinito
+        const videoDatabase = [
+            {
+                id: 'dEBsaHSyPRs',
+                title: 'Cómo Iniciar una Conversación con Cualquier Persona',
+                description: 'Aprende técnicas probadas para romper el hielo de manera natural y auténtica en cualquier situación social.',
+                channel: '📺 Charisma on Command'
+            },
+            {
+                id: 'b-a1jXgAsQI',
+                title: 'Lenguaje Corporal y Confianza',
+                description: 'Descubre cómo proyectar confianza natural a través de tu postura, gestos y presencia física.',
+                channel: '📺 Alpha M.'
+            },
+            {
+                id: '8bhYMnHb5JY',
+                title: 'Habilidades Sociales Avanzadas',
+                description: 'Técnicas de comunicación efectiva para crear conexiones genuinas y conversaciones memorables.',
+                channel: '📺 Improvement Pill'
+            },
+            {
+                id: 'yPsvgmZlVuQ',
+                title: 'Construir Conexiones Auténticas',
+                description: 'Aprende a crear vínculos emocionales reales y significativos sin artificialidad ni manipulación.',
+                channel: '📺 Jordan Peterson'
+            },
+            {
+                id: 'CTPzXwNVc9g',
+                title: 'Superar la Ansiedad Social',
+                description: 'Estrategias prácticas para vencer el miedo al rechazo y desarrollar confianza en situaciones sociales.',
+                channel: '📺 Psych2Go'
+            },
+            {
+                id: 'ZZrZdqEUhH0',
+                title: 'Cómo Ser Más Carismático',
+                description: 'Desarrolla tu carisma natural y habilidad para conectar con las personas de forma inmediata.',
+                channel: '📺 Charisma on Command'
+            },
+            {
+                id: 'Ks-_Mh1QhMc',
+                title: 'Técnicas de Conversación Avanzadas',
+                description: 'Aprende a mantener conversaciones interesantes y evitar silencios incómodos.',
+                channel: '📺 Improvement Pill'
+            },
+            {
+                id: 'OX0OzVJnK0Q',
+                title: 'Desarrollar Confianza Interior',
+                description: 'Construye una confianza sólida desde adentro que se refleje en todas tus interacciones.',
+                channel: '📺 TEDx Talks'
+            },
+            {
+                id: 'R1vskiVDwl4',
+                title: 'Arte de la Primera Impresión',
+                description: 'Cómo causar una primera impresión memorable y positiva en cualquier encuentro.',
+                channel: '📺 Alpha M.'
+            },
+            {
+                id: 'UC9-y-6csu0',
+                title: 'Psicología del Atractivo',
+                description: 'Comprende los fundamentos psicológicos de la atracción y conexión humana.',
+                channel: '📺 Psychology Today'
+            },
+            {
+                id: 'Ms7capx4Cb8',
+                title: 'Superar el Miedo al Rechazo',
+                description: 'Transforma tu relación con el rechazo y conviértelo en una herramienta de crecimiento.',
+                channel: '📺 TEDx Talks'
+            },
+            {
+                id: 'ewcC2AoIYJE',
+                title: 'Comunicación No Verbal Efectiva',
+                description: 'Domina el 70% de la comunicación que no son palabras: gestos, postura y energía.',
+                channel: '📺 Improvement Pill'
+            },
+            {
+                id: 'GXy__kBVq1M',
+                title: 'Construir Rapport Instantáneo',
+                description: 'Técnicas para crear conexión inmediata y confianza con personas que acabas de conocer.',
+                channel: '📺 Charisma on Command'
+            },
+            {
+                id: 'VpZmIiIXuZ0',
+                title: 'Desarrollar tu Personalidad Única',
+                description: 'Descubre y potencia tu personalidad auténtica para destacar de manera natural.',
+                channel: '📺 Jordan Peterson'
+            },
+            {
+                id: 'k7X7sZzSXYs',
+                title: 'Manejo de Situaciones Sociales Difíciles',
+                description: 'Estrategias para navegar conversaciones complicadas y situaciones sociales retadoras.',
+                channel: '📺 Psychology Today'
+            }
+        ];
+
+        let currentVideoIndex = 0;
+        let isLoadingVideos = false;
+
+        // Variables globales para manejar el estado de la aplicación
+        let currentTab = 'inicio';
+        let userStats = {
+            points: 0,
+            interactions: 0,
+            numbers: 0,
+            dates: 0
+        };
+        let isRegistered = false; // Para controlar si el usuario está registrado
+
+        // Datos de ejemplo para el ranking
+        const rankingData = {
+            global: [
+                { name: 'Carlos M.', city: 'Madrid', points: 1250 },
+                { name: 'Diego R.', city: 'Barcelona', points: 1100 },
+                { name: 'Alejandro S.', city: 'Valencia', points: 950 },
+                { name: 'Miguel A.', city: 'Sevilla', points: 800 },
+                { name: 'Pablo L.', city: 'Bilbao', points: 750 }
+            ],
+            ciudad: [
+                { name: 'Carlos M.', city: 'Madrid', points: 1250 },
+                { name: 'Juan P.', city: 'Madrid', points: 680 },
+                { name: 'Alberto F.', city: 'Madrid', points: 520 },
+                { name: 'David G.', city: 'Madrid', points: 450 }
+            ],
+            grupo: [
+                { name: 'Carlos M.', city: 'Madrid', points: 1250 },
+                { name: 'Miguel A.', city: 'Sevilla', points: 800 },
+                { name: 'Pablo L.', city: 'Bilbao', points: 750 }
+            ]
+        };
+
+        // Función para inicializar la aplicación
+        function initApp() {
+            checkRegistrationStatus();
+            loadUserData();
+            updatePointsDisplay();
+            updateProfileStats();
+            generateRanking('global');
+            
+            // Cargar videos iniciales para la pestaña Smart
+            loadInitialVideos();
+            
+            // Configurar scroll infinito para la pestaña Smart
+            setupInfiniteScroll();
+            
+            // Cargar datos del perfil en los campos del formulario
+            document.getElementById('userName').value = localStorage.getItem('userName') || '';
+            document.getElementById('userCity').value = localStorage.getItem('userCity') || '';
+            document.getElementById('userGroup').value = localStorage.getItem('userGroup') || '';
+            
+            updateProfileHeader();
+        }
+
+        // Función para cargar videos iniciales
+        function loadInitialVideos() {
+            const videoFeed = document.getElementById('videoFeed');
+            videoFeed.innerHTML = '';
+            currentVideoIndex = 0;
+            loadMoreVideos(5); // Cargar los primeros 5 videos
+        }
+
+        // Función para cargar más videos
+        function loadMoreVideos(count = 3) {
+            if (isLoadingVideos) return;
+            
+            isLoadingVideos = true;
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            loadingIndicator.style.display = 'block';
+            
+            // Simular delay de carga (como una API real)
+            setTimeout(() => {
+                const videoFeed = document.getElementById('videoFeed');
+                
+                for (let i = 0; i < count && currentVideoIndex < videoDatabase.length; i++) {
+                    const video = videoDatabase[currentVideoIndex];
+                    const videoCard = createVideoCard(video);
+                    videoFeed.appendChild(videoCard);
+                    currentVideoIndex++;
+                }
+                
+                // Si llegamos al final, reiniciar (feed infinito)
+                if (currentVideoIndex >= videoDatabase.length) {
+                    currentVideoIndex = 0;
+                }
+                
+                loadingIndicator.style.display = 'none';
+                isLoadingVideos = false;
+            }, 800);
+        }
+
+        // Función para crear una card de video
+        function createVideoCard(video) {
+            const videoCard = document.createElement('div');
+            videoCard.className = 'video-card';
+            
+            videoCard.innerHTML = `
+                <iframe 
+                    class="video-player"
+                    src="https://www.youtube.com/embed/${video.id}" 
+                    title="${video.title}"
+                    allowfullscreen>
+                </iframe>
+                <div class="video-info">
+                    <div class="video-title">${video.title}</div>
+                    <div class="video-description">${video.description}</div>
+                    <div class="video-channel">${video.channel}</div>
+                </div>
+            `;
+            
+            return videoCard;
+        }
+
+        // Función para configurar scroll infinito
+        function setupInfiniteScroll() {
+            const smartTab = document.getElementById('smart');
+            
+            smartTab.addEventListener('scroll', () => {
+                if (currentTab !== 'smart') return;
+                
+                const scrollTop = smartTab.scrollTop;
+                const scrollHeight = smartTab.scrollHeight;
+                const clientHeight = smartTab.clientHeight;
+                
+                // Si está cerca del final (90% del scroll)
+                if (scrollTop + clientHeight >= scrollHeight * 0.9) {
+                    loadMoreVideos(3);
+                }
+            });
+        }
+
+        // También verificar scroll en el contenedor principal
+        function setupMainContainerScroll() {
+            const mainContainer = document.querySelector('.main-container');
+            
+            mainContainer.addEventListener('scroll', () => {
+                if (currentTab !== 'smart') return;
+                
+                const scrollTop = mainContainer.scrollTop;
+                const scrollHeight = mainContainer.scrollHeight;
+                const clientHeight = mainContainer.clientHeight;
+                
+                // Si está cerca del final (90% del scroll)
+                if (scrollTop + clientHeight >= scrollHeight * 0.9) {
+                    loadMoreVideos(3);
+                }
+            });
+        }
+
+        // Función para verificar el estado de registro
+        function checkRegistrationStatus() {
+            const registrationData = localStorage.getItem('userRegistration');
+            
+            if (registrationData) {
+                isRegistered = true;
+                document.getElementById('registrationForm').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+            } else {
+                isRegistered = false;
+                document.getElementById('registrationForm').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'none';
+            }
+        }
+
+        // Función para completar el registro
+        function completeRegistration() {
+            const pseudonym = document.getElementById('regPseudonym').value.trim();
+            const gender = document.getElementById('regGender').value;
+            const orientation = document.getElementById('regOrientation').value;
+
+            // Validar que todos los campos estén completos
+            if (!pseudonym || !gender || !orientation) {
+                alert('❌ Por favor, completa todos los campos para continuar.');
+                return;
+            }
+
+            // Guardar datos de registro
+            const registrationData = {
+                pseudonym: pseudonym,
+                gender: gender,
+                orientation: orientation,
+                registrationDate: new Date().toISOString()
+            };
+
+            localStorage.setItem('userRegistration', JSON.stringify(registrationData));
+            localStorage.setItem('userName', pseudonym); // También guardarlo como userName para el perfil
+
+            // Cambiar el estado y mostrar contenido principal
+            isRegistered = true;
+            document.getElementById('registrationForm').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+
+            // Actualizar perfil
+            updateProfileHeader();
+
+            // Mostrar mensaje de bienvenida
+            alert(`🎉 ¡Bienvenido/a ${pseudonym}! Tu registro se ha completado con éxito. ¡Comienza a sumar puntos!`);
+        }
+
+        // Función para cambiar entre pestañas
+        function switchTab(tabName) {
+            // Ocultar todas las pestañas
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+            
+            // Actualizar el estado del menú
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Si se cambió a Smart y no hay videos cargados, cargarlos
+            if (tabName === 'smart') {
+                const videoFeed = document.getElementById('videoFeed');
+                if (videoFeed.children.length === 0) {
+                    loadInitialVideos();
+                }
+            }
+        }
+
+        // Función para restar puntos
+        function subtractPoints(points, action) {
+            // Verificar que no se vayan a puntos negativos
+            if (userStats.points < points) {
+                alert('❌ No tienes suficientes puntos para restar esta acción.');
+                return;
+            }
+            
+            // Restar puntos
+            userStats.points -= points;
+            
+            // Actualizar estadísticas específicas
+            if (action === 'Iniciar conversación') {
+                userStats.interactions = Math.max(0, userStats.interactions - 1);
+            } else if (action === 'Conseguir número') {
+                userStats.numbers = Math.max(0, userStats.numbers - 1);
+            } else if (action === 'Concretar cita') {
+                userStats.dates = Math.max(0, userStats.dates - 1);
+            }
+            
+            // Guardar en localStorage
+            saveUserData();
+            
+            // Actualizar la visualización
+            updatePointsDisplay();
+            updateProfileStats();
+            
+            // Mostrar animación de puntos negativos
+            showPointsAnimation(-points, event.currentTarget);
+        }
+
+        // Función para añadir puntos (funcionalidad principal)
+        function addPoints(points, action) {
+            // Actualizar puntos y estadísticas
+            userStats.points += points;
+            
+            // Actualizar estadísticas específicas
+            if (action === 'Iniciar conversación') {
+                userStats.interactions++;
+            } else if (action === 'Conseguir número') {
+                userStats.numbers++;
+            } else if (action === 'Concretar cita') {
+                userStats.dates++;
+            }
+            
+            // Guardar en localStorage
+            saveUserData();
+            
+            // Actualizar la visualización
+            updatePointsDisplay();
+            updateProfileStats();
+            
+            // Mostrar animación de puntos
+            showPointsAnimation(points, event.currentTarget);
+        }
+
+
+
+        // Función para mostrar animación cuando se añaden puntos
+        function showPointsAnimation(points, button) {
+            const animation = document.createElement('div');
+            animation.className = 'points-animation';
+            animation.textContent = `+${points}`;
+            
+            button.style.position = 'relative';
+            button.appendChild(animation);
+            
+            // Remover la animación después de completarse
+            setTimeout(() => {
+                animation.remove();
+            }, 1500);
+        }
+
+        // Función para actualizar la visualización de puntos
+        function updatePointsDisplay() {
+            document.getElementById('userPoints').textContent = userStats.points.toLocaleString();
+        }
+
+        // Función para actualizar las estadísticas del perfil
+        function updateProfileStats() {
+            document.getElementById('profilePoints').textContent = userStats.points.toLocaleString();
+            document.getElementById('profileInteractions').textContent = userStats.interactions;
+            document.getElementById('profileNumbers').textContent = userStats.numbers;
+            document.getElementById('profileDates').textContent = userStats.dates;
+        }
+
+        // Función para cargar datos del usuario desde localStorage
+        function loadUserData() {
+            const savedStats = localStorage.getItem('userStats');
+            if (savedStats) {
+                userStats = JSON.parse(savedStats);
+            }
+        }
+
+        // Función para guardar datos del usuario en localStorage
+        function saveUserData() {
+            localStorage.setItem('userStats', JSON.stringify(userStats));
+        }
+
+        // Función para reproducir videos (ya no es necesaria con iframes)
+        // Los videos ahora se reproducen directamente en la página
+
+        // Función para filtrar el ranking
+        function filterRanking(type) {
+            // Actualizar botones de filtro
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Generar ranking según el tipo seleccionado
+            generateRanking(type);
+        }
+
+        // Función para generar la lista de ranking
+        function generateRanking(type) {
+            const rankingList = document.getElementById('rankingList');
+            const data = rankingData[type] || rankingData.global;
+            
+            let html = '';
+            data.forEach((user, index) => {
+                html += `
+                    <div class="ranking-item">
+                        <div class="ranking-position">${index + 1}</div>
+                        <div class="ranking-info">
+                            <div class="ranking-name">${user.name}</div>
+                            <div class="ranking-city">${user.city}</div>
+                        </div>
+                        <div class="ranking-points">${user.points.toLocaleString()}</div>
+                    </div>
+                `;
+            });
+            
+            rankingList.innerHTML = html;
+        }
+
+        // Función para guardar el perfil del usuario
+        function saveProfile() {
+            const userName = document.getElementById('userName').value;
+            const userCity = document.getElementById('userCity').value;
+            const userGroup = document.getElementById('userGroup').value;
+            
+            // Guardar en localStorage
+            localStorage.setItem('userName', userName);
+            localStorage.setItem('userCity', userCity);
+            localStorage.setItem('userGroup', userGroup);
+            
+            // Actualizar la cabecera del perfil
+            updateProfileHeader();
+            
+            // Mostrar confirmación
+            alert('✅ Perfil guardado correctamente');
+        }
+
+        // Función para actualizar la cabecera del perfil
+        function updateProfileHeader() {
+            const userName = localStorage.getItem('userName') || 'Usuario';
+            const profileName = document.getElementById('profileName');
+            const profileAvatar = document.getElementById('profileAvatar');
+            
+            profileName.textContent = userName;
+            
+            // Cambiar el avatar por la primera letra del nombre
+            if (userName && userName !== 'Usuario') {
+                profileAvatar.textContent = userName.charAt(0).toUpperCase();
+            } else {
+                profileAvatar.textContent = '👤';
+            }
+        }
+
+        // Inicializar la aplicación cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            setupMainContainerScroll();
+        });
+
+        // Función para manejar el evento de clic en los elementos del menú
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.menu-item')) {
+                const menuItem = e.target.closest('.menu-item');
+                const tabName = menuItem.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+                if (tabName) {
+                    switchTab(tabName);
+                }
+            }
+        });
+
+        // Prevenir zoom en dispositivos móviles al hacer doble tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // Función para manejar el scroll suave en las pestañas
+        function smoothScroll() {
+            const containers = document.querySelectorAll('.tab-content');
+            containers.forEach(container => {
+                container.style.scrollBehavior = 'smooth';
+            });
+        }
+
+        // Aplicar scroll suave al cargar
+        document.addEventListener('DOMContentLoaded', smoothScroll);
+    </script>
+</body>
+</html>
